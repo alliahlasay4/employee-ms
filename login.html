@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Quadcore Innovations Inc.</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Luxury animated background */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.9)),
+                        url('https://jooinn.com/images/black-and-white-skyscrapper-buildings.jpg');
+            background-size: 400% 400%;
+            background-position: center;
+            animation: gradientLuxury 15s ease infinite;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes gradientLuxury {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-container {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 12px;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 0 15px rgba(0,0,0,0.4);
+            width: 350px;
+            color: #fff;
+        }
+
+        .login-container h2 {
+            font-size: 22px;
+            margin-bottom: 25px;
+        }
+
+        .login-container label {
+            display: block;
+            margin-bottom: 25px;
+        }
+
+        .login-container input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: none;
+            outline: none;
+        }
+
+        .login-container button {
+            width: 100%;
+            padding: 10px;
+            background-color: #2c3e50;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .welcome-text {
+            font-size: 14px;
+            color: #ffffff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            margin-top: 10px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        footer {
+            position: absolute;
+            bottom: 8px;
+            width: 100%;
+            text-align: center;
+            color: #ccc;
+            font-size: 13px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+      .welcome-header {
+    position: absolute; /* Allows custom placement */
+    top: 15%;           /* You can adjust this */
+    left: 50%;          /* Centers horizontally */
+    transform: translateX(-50%) translateY(-20px); /* Center and animate slide */
+    font-size: 35px;
+    color: #ffffff;
+    font-weight: bold;
+    opacity: 0;
+    animation: slideFadeIn 1.5s ease-out forwards;
+    text-align: center;
+}
+
+@keyframes slideFadeIn {
+    to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+}
+
+
+
+    </style>
+</head>
+<body>
+    <!-- Added Welcome text -->
+    <div class="welcome-header"> Welcome back</div>
+    <div class="login-container">
+        <h2 align="center">Quadcore Innovations Inc.</h2>
+        <p class="welcome-text">Enter your username and password to log in:</p>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="username">Employee ID (Username):</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="button" onclick="login()">Login</button>
+        </form>
+        <p id="message" class="error-message"></p>
+    </div>
+
+    <!-- Footer -->
+    <footer>© 2025 Quadcore Innovations Inc. All rights reserved.</footer>
+
+    <script>
+        // --- Custom Message Box Functions ---
+        function showMessageBox(message) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center;
+                z-index: 1000;
+            `;
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                max-width: 400px; text-align: center; font-family: 'Segoe UI', sans-serif;
+            `;
+            content.innerHTML = `
+                <p>${message}</p>
+                <button style="
+                    padding: 8px 15px; background-color: #5cb85c; color: white; border: none;
+                    border-radius: 5px; cursor: pointer; margin-top: 15px;
+                " onclick="this.closest('.modal-overlay').remove()">OK</button>
+            `;
+            modal.appendChild(content);
+            modal.classList.add('modal-overlay');
+            document.body.appendChild(modal);
+        }
+        // --- End Custom Message Box Functions ---
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageElement = document.getElementById('message');
+            messageElement.innerText = '';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    if (result.redirect) {
+                        window.location.href = result.redirect;
+                    }
+                } else {
+                    messageElement.innerText = result.error || 'Login failed. Please check your credentials.';
+                }
+            } catch (error) {
+                console.error('Error during login:', error);
+                messageElement.innerText = 'An error occurred during login. Please try again.';
+            }
+        }
+    </script>
+</body>
+</html>

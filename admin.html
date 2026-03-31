@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Management System - Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    /* Animated luxury background image + overlay */
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', sans-serif;
+        height: 250-vh;
+        background: linear-gradient(-45deg, rgba(255, 255, 255, 0.85), rgba(235, 235, 235, 0.85), rgba(255, 255, 255, 0.85), rgba(255,255,255,0.85)),
+                    url('https://jooinn.com/images/black-and-white-skyscrapper-buildings.jpg');
+        background-size: 400% 400%, cover;
+        background-position: center;
+        background-repeat: no-repeat;
+
+       
+    }
+
+
+    @keyframes gradientLuxury {
+        0% { background-position: 0% 50%, center; }
+        50% { background-position: 100% 50%, center; }
+        100% { background-position: 0% 50%, center; }
+    }
+   
+
+
+    /* Form and section styling */
+    .attendance-form, .leave-request-form, .table-container {
+        margin: 20px auto;
+        width: 80%;
+        max-width: 800px;
+        padding: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        background-color: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    }
+
+
+    .table-container table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+
+    .table-container th {
+        border: 1px solid #2980b9;
+        padding: 10px;
+        text-align: left;
+    }
+
+
+    .table-container th {
+        background-color: #2980b9;
+    }
+
+
+    .action-buttons button {
+        margin-right: 5px;
+        padding: 5px 10px;
+        cursor: pointer;
+    }
+
+
+    .status-pending { color: orange; font-weight: bold; }
+    .status-approved { color: green; font-weight: bold; }
+    .status-rejected { color: red; font-weight: bold; }
+
+
+    .tile-menu {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+        margin: 20px;
+    }
+
+    /* White background for LEAVE only */
+.leave-box {
+    margin: 30px auto;
+    padding: 20px;
+    width: 90%;
+    max-width: 1200px;
+    background-color: rgba(255, 255, 255, 0.95);
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Table wrapper for LEAVE only */
+.leave-table {
+    overflow-x: auto;
+    margin-top: 20px;
+}
+
+/* Table styling (specific to LEAVE) */
+.leave-table table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.leave-table th, .leave-table td {
+    border: 0px solid #ddd;
+    padding: 8px;
+    text-align: left;
+}
+
+.leave-table th {
+    background-color: #2980b9;
+}
+
+/* Status and buttons shared across all */
+.status-pending { color: orange; font-weight: bold; }
+.status-approved { color: green; font-weight: bold; }
+.status-rejected { color: red; font-weight: bold; }
+
+.action-buttons button {
+    margin-right: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+
+
+    .tile {
+        background: #2c3e50;
+        color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        text-align: center;
+        width: 180px;
+        transition: background 0.3s;
+    }
+
+
+    .tile:hover {
+        background: #2980b9;
+    }
+
+
+    .section {
+        display: none;
+        margin-top: 20px;
+    }
+
+
+    @media print {
+        #attendanceRecordsTable th:last-child,
+        #attendanceRecordsTable td:last-child,
+        th:last-child,
+        td:last-child {
+            display: none;
+        }
+    }
+    h2 {
+    font-size: 22px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+ :root {
+    --attendance-bg: #f9f9f9;
+    --attendance-head:#2980b9;
+    --attendance-head-txt: #fff;
+  }
+
+ .attendance-container {
+  background: var(--attendance-bg);
+  width: 100%; /* Reduced width */
+  max-width: 900px; /* Optional: sets a max width */
+  padding: 10px 16px; /* Smaller padding */
+  margin: 20px auto; /* Center the container */
+  border-radius: 8px;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.05);
+  font-size: 14px;
+}
+
+  .attendance-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .attendance-filters label {
+    font-size: 13px;
+  }
+
+  .attendance-filters input[type="text"],
+  .attendance-filters input[type="date"] {
+    padding: 4px 6px;
+    font-size: 13px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  .attendance-container button {
+    background: #2c3e50;
+    color: #fff;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .attendance-container button:hover {
+    background: #2c3e50;
+  }
+
+  .attendance-table-wrapper {
+    overflow-x: auto;
+    margin-top: 12px;
+  }
+
+  #attendanceRecordsTable {
+    width: 100%;
+    min-width: 100px;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 13px;
+  }
+
+  #attendanceRecordsTable th,
+  #attendanceRecordsTable td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #ddd;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  #attendanceRecordsTable th {
+    background: var(--attendance-head);
+    color: var(--attendance-head-txt);
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+
+  #attendanceRecordsTable td {
+    color: #333;
+  }
+
+
+</style>
+
+
+</head>
+
+
+
+
+
+
+
+
+<body>
+<div class="header">
+    Quadcore Innovation Inc. - Admin Page
+    <button class="logout-button" onclick="logout()">Logout</button>
+  </div>
+
+
+
+
+  <!-- TILE MENU -->
+  <div class="tile-menu">
+    <div class="tile" onclick="showSection('employeeManagement')">Employee Management</div>
+    <div class="tile" onclick="showSection('analyticsReports')">Analytics & Reports</div>
+    <div class="tile" onclick="showSection('attendanceSection')">Attendance</div>
+    <div class="tile" onclick="showSection('leaveRequestsSection')">Leave Requests</div>
+    <div class="tile" onclick="showSection('otutSection')">OT/UT Requests</div>
+    <div class="tile" onclick="showSection('archivedSection')">Archived Records</div>
+  </div>
+
+
+
+
+  <!-- EMPLOYEE MANAGEMENT SECTION -->
+  <div id="employeeManagement" class="section">
+    <h2 align="center">Add Employee Record</h2>
+    <table align="center">
+      <form id="insertForm">
+        <tr><td><label for="empid">Employee ID:</label></td>
+          <td><input type="text" id="empid" name="empid" required></td></tr>
+        <tr><td><label for="empname">Employee Name:</label></td>
+          <td><input type="text" id="empname" name="empname" required></td></tr>
+        <tr><td><label for="position">Position:</label></td>
+          <td><input type="text" id="position" name="position" required></td></tr>
+        <tr><td><label for="department">Department:</label></td>
+          <td><input type="text" id="department" name="department" required></td></tr>
+        <tr><td><label for="hourlyRate">Hourly Rate:</label></td>
+          <td><input type="number" id="hourlyRate" name="hourlyRate" step="0.01" required></td></tr>
+        <tr><td><label for="hoursWorked">Hours Worked (Monthly):</label></td>
+          <td><input type="number" id="hoursWorked" name="hoursWorked" required></td></tr>
+        <tr><td colspan="2" align="center">
+          <button type="button" onclick="insertRecord()">Insert Record</button>
+        </td></tr>
+      </form>
+    </table>
+    <hr>
+    <h2 align="center">Search Employee Record</h2>
+    <table align="center">
+      <form id="searchForm">
+        <tr><td><label for="searchEmpid">Search by Employee ID:</label></td>
+          <td><input type="text" id="searchEmpid" name="empid" required></td></tr>
+        <tr><td colspan="2" align="center">
+          <button type="button" onclick="searchRecord()">Search Record</button>
+        </td></tr>
+      </form>
+    </table>
+    <hr>
+    <h2 align="center">Search Result</h2>
+    <table align="center">
+      <form id="updateForm">
+        <input type="hidden" id="updateEmpid" name="empid">
+        <tr><td><label for="updateEmpname">Employee Name:</label></td>
+          <td><input type="text" id="updateEmpname" name="empname" required></td></tr>
+        <tr><td><label for="updatePosition">Position:</label></td>
+          <td><input type="text" id="updatePosition" name="position" required></td></tr>
+        <tr><td><label for="updateDepartment">Department:</label></td>
+          <td><input type="text" id="updateDepartment" name="department" required></td></tr>
+        <tr><td><label for="updateHourlyRate">Hourly Rate:</label></td>
+          <td><input type="number" id="updateHourlyRate" name="hourlyRate" step="0.01" required></td></tr>
+        <tr><td><label for="updateHoursWorked">Hours Worked (Monthly):</label></td>
+          <td><input type="number" id="updateHoursWorked" name="hoursWorked" required></td></tr>
+        <tr><td colspan="2" align="center">
+          <button type="button" onclick="updateRecord()">Update Record</button>
+          <button type="button" onclick="deleteRecord()">Delete Record</button>
+        </td></tr>
+      </form>
+    </table>
+    <hr>
+    <h2 align="center">Create Employee Account</h2>
+    <table align="center">
+      <form id="createAccountForm">
+        <tr><td><label for="accountEmpid">Employee ID (Username):</label></td>
+          <td><input type="text" id="accountEmpid" name="empid" required></td></tr>
+        <tr><td><label for="accountPassword">Password:</label></td>
+          <td><input type="password" id="accountPassword" name="password" required></td></tr>
+        <tr><td><label for="accountRole">Role:</label></td>
+          <td>
+            <select id="accountRole" name="role" required>
+              <option value="employee">Employee</option>
+            </select>
+          </td></tr>
+        <tr><td colspan="2" align="center">
+          <button type="button" onclick="createAccount()">Create Account</button>
+        </td></tr>
+      </form>
+    </table>
+    <hr>
+  </div>
+
+
+
+
+  <!-- ANALYTICS & REPORTS -->
+  <div id="analyticsReports" class="section" style="display:none;">
+    <h2 align="center">Analytics Dashboard</h2>
+    <div class="analytics-container">
+      <div class="analytic-card"><h3>Total Employees</h3><p id="totalEmployees">Loading...</p></div>
+      <div class="analytic-card"><h3>Employees per Department</h3><ul id="employeesPerDepartment"><li>Loading...</li></ul></div>
+      <div class="analytic-card"><h3>Total Payroll (Monthly)</h3><p id="totalPayroll">Loading...</p></div>
+      <div class="analytic-card"><h3>Average Salary</h3><p id="averageSalary">Loading...</p></div>
+      <button type="button" onclick="loadAnalytics()">Load Analytics</button>
+    </div>
+    <hr>
+    <h2 align="center">Employee Transaction Reports</h2>
+    <div class="employee-reports-container">
+      <button type="button" onclick="loadEmployeeReports()">Load Employee Reports</button>
+      <button type="button" onclick="printEmployeeReports()">Print Employee Reports</button>
+      <table id="employeeReportsTable">
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Name</th>
+            <th>Position</th>
+            <th>Department</th>
+            <th>Hourly Rate</th>
+            <th>Hours Worked</th>
+<th>Gross Salary</th>
+            <th>Tax</th>
+            <th>Net Salary</th>
+
+
+
+
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="9">Click "Load Employee Reports" to view data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+
+
+  <!-- ATTENDANCE -->
+ <div id="attendanceSection" class="section" style="display:none;">
+
+  <h2 align="center">Attendance Management</h2>
+
+  <div class="attendance-container">
+    <!-- controls -->
+    <h3>View & Manage Attendance Records</h3>
+    <p>
+      Search by Employee ID (optional):
+      <input type="text" id="searchAttendanceEmpId" placeholder="Employee ID">
+      From: <input type="date" id="attendanceStartDate">
+      To:   <input type="date" id="attendanceEndDate">
+      <button onclick="loadAttendanceRecords()">Load Records</button>
+    </p>
+
+    <button type="button" onclick="printAttendanceRecords()">Print Attendance Records</button>
+
+    <!-- scrollable table -->
+    <div class="attendance-table-wrapper">
+      <table id="attendanceRecordsTable">
+        <thead>
+          <tr>
+            <th>Emp ID</th>
+            <th>Employee Name</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Check In</th>
+            <th>Check Out</th>
+            <th>Remarks</th>
+            <th>Recorded By</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="9">Click “Load Records” to view attendance data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <hr>
+</div>
+
+ <!-- LEAVE REQUESTS -->
+<div id="leaveRequestsSection" class="section" style="display:none;">
+  <div class="leave-box">
+    <h2 align="center">Leave Management</h2>
+
+    <div class="leave-table">
+      <h3>All Leave Requests</h3>
+      <p>Filter by Status:
+        <select id="filterLeaveStatus" onchange="loadLeaveRequests()">
+          <option value="">All</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+        <button onclick="loadLeaveRequests()">Load Leave Requests</button>
+      </p>
+
+      <table id="leaveRequestsTable">
+        <thead>
+          <tr>
+            <th>Emp ID</th>
+            <th>Employee Name</th>
+            <th>Type</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Requested At</th>
+            <th>Reviewed By</th>
+            <th>Reviewed At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="11">Click "Load Leave Requests" to view data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+  <!-- OT/UT REQUESTS -->
+  <div id="otutSection" class="section" style="display:none;">
+  <h2 align="center" style="margin-top: 20px;">Overtime/Undertime Requests</h2>
+
+  <div class="otut-container">
+    <div class="otut-controls">
+      <button onclick="loadOTUTRequests()">Load Requests</button>
+    </div>
+
+    <div class="otut-table-wrapper">
+      <table id="otutRequestsTable">
+        <thead>
+          <tr>
+            <th>Emp ID</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Hours</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="8">Click Load Requests to view data.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  <!-- ARCHIVED -->
+  <div id="archivedSection" class="section" style="display:none;">
+    <h2 align="center">Archived Employee Records</h2>
+    <div class="archived-employee-container">
+  <div class="archived-controls">
+    <button type="button" onclick="loadArchivedEmployees()">Load Archived Employees</button>
+  </div>
+
+  <div class="archived-table-wrapper">
+    <table id="archivedEmployeesTable">
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Name</th>
+          <th>Position</th>
+          <th>Department</th>
+          <th>Hourly Rate</th>
+          <th>Hours Worked</th>
+          <th>Deleted At</th>
+          <th>Deleted By</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td colspan="8">Click "Load Archived Employees" to view data.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+
+
+    <h2 align="center" style="margin-top: 20px;">Archived Attendance Records</h2>
+
+<div class="archived-container">
+  <div class="table-controls">
+    <button type="button" onclick="loadArchivedAttendance()">Load Archived Attendance</button>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="archivedAttendanceTable">
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Name</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Remarks</th>
+          <th>Recorded By</th>
+          <th>Deleted By</th>
+          <th>Deleted At</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="10">Click "Load Archived Attendance" to view data.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+
+
+
+  <h2 align="center" style="margin-top: 20px;">Archived Leave Requests</h2>
+
+<div class="archived-container">
+  <div class="table-controls">
+    <button type="button" onclick="loadArchivedLeaveRequests()">Load Archived Leave Requests</button>
+  </div>
+
+  <div class="table-wrapper">
+    <table id="archivedLeaveRequestsTable">
+      <thead>
+        <tr>
+          <th>Emp ID</th>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Requested At</th>
+          <th>Reviewed By</th>
+          <th>Reviewed At</th>
+          <th>Deleted By</th>
+          <th>Deleted At</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="12">Click "Load Archived Leave Requests" to view data.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+    <script>
+        // --- Custom Message Box and Confirmation Dialog Functions (same as before) ---
+        function showMessageBox(message) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center;
+                z-index: 1000;
+            `;
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background-color: white;
+                padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                max-width: 400px; text-align: center; font-family: 'Segoe UI', sans-serif;
+            `;
+            content.innerHTML = `
+                <p>${message}</p>
+                <button style="
+                    padding: 8px 15px; background-color: #5cb85c; color: white; border: none;
+                    border-radius: 5px; cursor: pointer; margin-top: 15px;
+                " onclick="this.closest('.modal-overlay').remove()">OK</button>
+            `;
+            modal.appendChild(content);
+            modal.classList.add('modal-overlay');
+            document.body.appendChild(modal);
+        }
+        function showConfirmBox(message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center;
+                z-index: 1000;
+            `;
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background-color: white;
+                padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                max-width: 400px; text-align: center; font-family: 'Segoe UI', sans-serif;
+            `;
+            content.innerHTML = `
+                <p>${message}</p>
+                <button style="
+                    padding: 8px 15px; background-color: #4CAF50; color: white; border: none;
+                    border-radius: 5px; cursor: pointer; margin: 15px 5px 0;
+                " class="confirm-yes">Yes</button>
+                <button style="
+                    padding: 8px 15px; background-color: #f44336; color: white; border: none;
+                    border-radius: 5px; cursor: pointer; margin: 15px 5px 0;
+                " onclick="this.closest('.modal-overlay').remove()">No</button>
+            `;
+            modal.appendChild(content);
+            modal.classList.add('modal-overlay');
+            document.body.appendChild(modal);
+            content.querySelector('.confirm-yes').onclick = () => {
+                modal.remove();
+                onConfirm();
+            };
+        }
+        // Logout function
+        async function logout() {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+                const result = await response.json();
+                if (response.ok) {
+                    window.location.href = result.redirect;
+                } else {
+                    showMessageBox(result.error || 'Logout failed.');
+                }
+            } catch (error) {
+                console.error('Error during logout:', error);
+                showMessageBox('An error occurred during logout.');
+            }
+        }
+        async function insertRecord() {
+            const formData = new FormData(document.getElementById('insertForm'));
+            const data = Object.fromEntries(formData.entries());
+            data.hourlyRate = parseFloat(data.hourlyRate);
+            data.hoursWorked = parseInt(data.hoursWorked);
+            try {
+                const response = await fetch('/insertEmployee', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+                showMessageBox(result.message || result.error);
+                if (response.ok) {
+                    document.getElementById('insertForm').reset();
+                    loadAnalytics();
+                    loadEmployeeReports();
+                }
+            } catch (error) {
+                console.error('Error inserting record:', error);
+                showMessageBox('Error inserting record.');
+            }
+        }
+        async function searchRecord() {
+            const empid = document.getElementById('searchEmpid').value;
+            try {
+                const response = await fetch(`/searchEmployee?empid=${empid}`);
+                const result = await response.json();
+                if (response.ok) {
+                    document.getElementById('updateEmpid').value = result.empid;
+                    document.getElementById('updateEmpname').value = result.empname;
+                    document.getElementById('updatePosition').value = result.position;
+                    document.getElementById('updateDepartment').value = result.department;
+                    document.getElementById('updateHourlyRate').value = result.hourlyRate;
+                    document.getElementById('updateHoursWorked').value = result.hoursWorked;
+                } else {
+                    showMessageBox(result.error);
+                    document.getElementById('updateForm').reset();
+                }
+            } catch (error) {
+                console.error('Error searching for employee:', error);
+                showMessageBox('Error searching for employee.');
+            }
+        }
+        async function updateRecord() {
+            const formData = new FormData(document.getElementById('updateForm'));
+            const data = Object.fromEntries(formData.entries());
+            data.hourlyRate = parseFloat(data.hourlyRate);
+            data.hoursWorked = parseInt(data.hoursWorked);
+            try {
+                const response = await fetch('/updateEmployee', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+                showMessageBox(result.message || result.error);
+                if (response.ok) {
+                    loadAnalytics();
+                    loadEmployeeReports();
+                }
+            } catch (error) {
+                console.error('Error updating record:', error);
+                showMessageBox('Error updating record.');
+            }
+        }
+        async function deleteRecord() {
+            showConfirmBox('Are you sure you want to delete this record?', async () => {
+                const formData = new FormData(document.getElementById('updateForm'));
+                const data = Object.fromEntries(formData.entries());
+                try {
+                    const response = await fetch('/deleteEmployee', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data),
+                    });
+                    const result = await response.json();
+                    showMessageBox(result.message || result.error);
+                    if (response.ok) {
+                        document.getElementById('updateForm').reset();
+                        loadAnalytics();
+                        loadEmployeeReports();
+                    }
+                } catch (error) {
+                    console.error('Error deleting record:', error);
+                    showMessageBox('Error deleting record.');
+                }
+            });
+        }
+        async function createAccount() {
+            const formData = new FormData(document.getElementById('createAccountForm'));
+            const data = Object.fromEntries(formData.entries());
+            try {
+                const response = await fetch('/create-employee-account', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+                showMessageBox(result.message || result.error);
+                if (response.ok) document.getElementById('createAccountForm').reset();
+            } catch (error) {
+                console.error('Error creating account:', error);
+                showMessageBox('Error creating account.');
+            }
+        }
+        // Analytics functions
+        async function loadAnalytics() {
+            try {
+                const totalEmployeesRes = await fetch('/analytics/employee-count');
+                const totalEmployeesData = await totalEmployeesRes.json();
+                if (totalEmployeesRes.ok) {
+                    document.getElementById('totalEmployees').innerText = totalEmployeesData.count;
+                } else {
+                    document.getElementById('totalEmployees').innerText = 'Error: ' + (totalEmployeesData.error || 'Unknown error');
+                    console.error('Error fetching total employees:', totalEmployeesData.error);
+                }
+                const employeesPerDepartmentRes = await fetch('/analytics/employees-per-department');
+                const employeesPerDepartmentData = await employeesPerDepartmentRes.json();
+                if (employeesPerDepartmentRes.ok) {
+                    const ul = document.getElementById('employeesPerDepartment');
+                    ul.innerHTML = '';
+                    if (employeesPerDepartmentData.length > 0) {
+                        employeesPerDepartmentData.forEach(item => {
+                            const li = document.createElement('li');
+                            li.innerText = `${item._id || 'Unknown'}: ${item.count}`;
+                            ul.appendChild(li);
+                        });
+                    } else {
+                        ul.innerHTML = '<li>No departments found.</li>';
+                    }
+                } else {
+                    document.getElementById('employeesPerDepartment').innerHTML = '<li>Error: ' + (employeesPerDepartmentData.error || 'Unknown error') + '</li>';
+                    console.error('Error fetching employees per department:', employeesPerDepartmentData.error);
+                }
+                const totalPayrollRes = await fetch('/analytics/total-payroll');
+                const totalPayrollData = await totalPayrollRes.json();
+                if (totalPayrollRes.ok) {
+                    document.getElementById('totalPayroll').innerText = `₱${totalPayrollData.totalPayroll.toFixed(2)}`;
+                } else {
+                    document.getElementById('totalPayroll').innerText = 'Error: ' + (totalPayrollData.error || 'Unknown error');
+                    console.error('Error fetching total payroll:', totalPayrollData.error);
+                }
+                const averageSalaryRes = await fetch('/analytics/average-salary');
+                const averageSalaryData = await averageSalaryRes.json();
+                if (averageSalaryRes.ok) {
+                    document.getElementById('averageSalary').innerText = `₱${averageSalaryData.averageSalary.toFixed(2)}`;
+                } else {
+                    document.getElementById('averageSalary').innerText = 'Error: ' + (averageSalaryData.error || 'Unknown error');
+                    console.error('Error fetching average salary:', averageSalaryData.error);
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                showMessageBox('An error occurred while loading analytics.');
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        // Employee Reports function
+        async function loadEmployeeReports() {
+            const tbody = document.getElementById('employeeReportsTable').querySelector('tbody');
+            tbody.innerHTML = '<tr><td colspan="9">Loading employee data...</td></tr>';
+            try {
+                const response = await fetch('/analytics/all-employees-report');
+                const employees = await response.json();
+                tbody.innerHTML = '';
+                if (response.ok && employees.length > 0) {
+                    employees.forEach(employee => {
+                        const row = tbody.insertRow();
+                        const grossSalary = employee.hourlyRate * employee.hoursWorked;
+                        const tax = grossSalary * 0.10;
+                        const netSalary = grossSalary - tax;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        row.insertCell().innerText = employee.empid || 'N/A';
+                        row.insertCell().innerText = employee.empname || 'N/A';
+                        row.insertCell().innerText = employee.position || 'N/A';
+                        row.insertCell().innerText = employee.department || 'N/A';
+                        row.insertCell().innerText = `₱${(employee.hourlyRate || 0).toFixed(2)}`;
+                        row.insertCell().innerText = employee.hoursWorked || 0;
+                        row.insertCell().innerText = `₱${grossSalary.toFixed(2)}`;
+                        row.insertCell().innerText = `₱${tax.toFixed(2)}`;
+                        row.insertCell().innerText = `₱${netSalary.toFixed(2)}`;
+                    });
+                } else if (response.ok && employees.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9">No employee records found.</td></tr>';
+                } else {
+                    showMessageBox(employees.error || 'Failed to load employee reports.');
+                    tbody.innerHTML = '<tr><td colspan="9">Error loading employee reports: ' + (employees.error || 'Unknown error') + '</td></tr>';
+                    console.error('Error loading employee reports:', employees.error);
+                }
+            } catch (error) {
+                console.error('Error fetching employee reports:', error);
+                showMessageBox('An error occurred while fetching employee reports.');
+                tbody.innerHTML = '<tr><td colspan="9">An error occurred. Please try again.</td></tr>';
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        async function recordAttendance() {
+            const form = document.getElementById('recordAttendanceForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            if (data.checkIn === '') data.checkIn = null;
+            if (data.checkOut === '') data.checkOut = null;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            try {
+                const response = await fetch('/admin/attendance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+                showMessageBox(result.message || result.error);
+                if (response.ok) {
+                    form.reset();
+                    loadAttendanceRecords(); // Refresh table after recording
+                }
+            } catch (error) {
+                console.error('Error recording attendance:', error);
+                showMessageBox('Error recording attendance.');
+            }
+        }
+        async function loadAttendanceRecords() {
+            const tbody = document.getElementById('attendanceRecordsTable').querySelector('tbody');
+            tbody.innerHTML = '<tr><td colspan="9">Loading attendance data...</td></tr>'; // Changed colspan to 9
+            const empid = document.getElementById('searchAttendanceEmpId').value;
+            const startDate = document.getElementById('attendanceStartDate').value;
+            const endDate = document.getElementById('attendanceEndDate').value;
+            let queryParams = new URLSearchParams();
+            if (empid) queryParams.append('empid', empid);
+            if (startDate) queryParams.append('startDate', startDate);
+            if (endDate) queryParams.append('endDate', endDate);
+            try {
+                const response = await fetch(`/admin/attendance?${queryParams.toString()}`);
+                const records = await response.json();
+                tbody.innerHTML = ''; // Clear loading message
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                if (response.ok && records.length > 0) {
+                    records.forEach(record => {
+                        const row = tbody.insertRow();
+                        // Access empid string from the populated object
+                        row.insertCell().innerText = record.empid ? record.empid.empid : 'N/A';
+                        // Access empname from the populated object
+                        row.insertCell().innerText = record.empid ? record.empid.empname : 'N/A';
+                        row.insertCell().innerText = new Date(record.date).toLocaleDateString();
+                        row.insertCell().innerText = record.status;
+                        row.insertCell().innerText = record.checkIn ? new Date(record.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A';
+                        row.insertCell().innerText = record.checkOut ? new Date(record.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'N/A';
+                        row.insertCell().innerText = record.remarks || 'N/A';
+                        row.insertCell().innerText = record.recordedBy || 'N/A';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        const actionsCell = row.insertCell();
+                        actionsCell.innerHTML = `
+                            <button onclick="openEditAttendanceModal('${record._id}', '${record.empid ? record.empid.empid : ''}', '${new Date(record.date).toISOString().split('T')[0]}', '${record.status}', '${record.checkIn ? new Date(record.checkIn).toTimeString().substring(0, 5) : ''}', '${record.checkOut ? new Date(record.checkOut).toTimeString().substring(0, 5) : ''}', '${record.remarks || ''}')">Edit</button>
+                            <button onclick="deleteAttendance('${record._id}')">Delete</button>
+                        `;
+                    });
+                } else if (response.ok && records.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9">No attendance records found.</td></tr>'; // Changed colspan to 9
+                } else {
+                    showMessageBox(records.error || 'Failed to load attendance records.');
+                    tbody.innerHTML = '<tr><td colspan="9">Error loading attendance records: ' + (records.error || 'Unknown error') + '</td></tr>'; // Changed colspan to 9
+                    console.error('Error loading attendance records:', records.error);
+                }
+            } catch (error) {
+                console.error('Error fetching attendance records:', error);
+                showMessageBox('An error occurred while fetching attendance records.');
+                tbody.innerHTML = '<tr><td colspan="9">An error occurred. Please try again.</td></tr>'; // Changed colspan to 9
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        let editAttendanceModal;
+        function openEditAttendanceModal(id, empid, date, status, checkIn, checkOut, remarks) {
+            if (editAttendanceModal) {
+                editAttendanceModal.remove();
+            }
+            editAttendanceModal = document.createElement('div');
+            editAttendanceModal.classList.add('modal-overlay');
+            editAttendanceModal.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background-color: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center;
+                z-index: 1000;
+            `;
+            const content = document.createElement('div');
+            content.style.cssText = `
+                background-color: white; padding: 25px; border-radius: 8px;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2); max-width: 500px;
+                font-family: 'Segoe UI', sans-serif;
+            `;
+            content.innerHTML = `
+                <h3>Edit Attendance Record</h3>
+                <form id="editAttendanceForm">
+                    <input type="hidden" id="editAttendanceId" value="${id}">
+                    <table>
+                        <tr>
+                            <td><label for="editAttendanceEmpId">Employee ID:</label></td>
+                            <td><input type="text" id="editAttendanceEmpId" name="empid" value="${empid}" required></td>
+                        </tr>
+                        <tr>
+                            <td><label for="editAttendanceDate">Date:</label></td>
+                            <td><input type="date" id="editAttendanceDate" name="date" value="${date}" required></td>
+                        </tr>
+                        <tr>
+                            <td><label for="editAttendanceStatus">Status:</label></td>
+                            <td>
+                                <select id="editAttendanceStatus" name="status" required>
+                                    <option value="Present"${status === 'Present' ? ' selected' : ''}>Present</option>
+                                    <option value="Absent"${status === 'Absent' ? ' selected' : ''}>Absent</option>
+                                    <option value="Late"${status === 'Late' ? ' selected' : ''}>Late</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><label for="editAttendanceCheckIn">Check-In Time:</label></td>
+                            <td><input type="time" id="editAttendanceCheckIn" name="checkIn" value="${checkIn || ''}"></td>
+                        </tr>
+                        <tr>
+                            <td><label for="editAttendanceCheckOut">Check-Out Time:</label></td>
+                            <td><input type="time" id="editAttendanceCheckOut" name="checkOut" value="${checkOut || ''}"></td>
+                        </tr>
+                        <tr>
+                            <td><label for="editAttendanceRemarks">Remarks:</label></td>
+                            <td><textarea id="editAttendanceRemarks" name="remarks" rows="2">${remarks || ''}</textarea></td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" align="center">
+                                <button type="button" onclick="submitEditAttendance()">Save Changes</button>
+                                <button type="button" onclick="closeEditAttendanceModal()">Cancel</button>
+                            </td>
+                        </tr>
+                    </table>
+                </form>
+            `;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            editAttendanceModal.appendChild(content);
+            document.body.appendChild(editAttendanceModal);
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        function closeEditAttendanceModal() {
+            if (editAttendanceModal) {
+                editAttendanceModal.remove();
+            }
+        }
+        async function submitEditAttendance() {
+            const form = document.getElementById('editAttendanceForm');
+            const attendanceId = document.getElementById('editAttendanceId').value;
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            // Ensure checkIn/checkOut are null if empty strings
+            if (data.checkIn === '') data.checkIn = null;
+            if (data.checkOut === '') data.checkOut = null;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            try {
+                const response = await fetch(`/admin/attendance/${attendanceId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                showMessageBox(result.message || result.error);
+                if (response.ok) {
+                    closeEditAttendanceModal();
+                    loadAttendanceRecords(); // Refresh table
+                }
+            } catch (error) {
+                console.error('Error updating attendance:', error);
+                showMessageBox('Error updating attendance.');
+            }
+        }
+        async function deleteAttendance(id) {
+            showConfirmBox('Are you sure you want to delete this attendance record?', async () => {
+                try {
+                    const response = await fetch(`/admin/attendance/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                    });
+                    const result = await response.json();
+                    showMessageBox(result.message || result.error);
+                    if (response.ok) loadAttendanceRecords();
+                } catch (error) {
+                    console.error('Error deleting attendance:', error);
+                    showMessageBox('Error deleting attendance.');
+                }
+            });
+        }
+        async function adminRequestLeave() {
+            const form = document.getElementById('adminRequestLeaveForm');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            try {
+                const response = await fetch('/admin/leave', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+                showMessageBox(result.message || result.error);
+                if (response.ok) {
+                    form.reset();
+                    loadLeaveRequests(); // Refresh table after requesting leave
+                }
+            } catch (error) {
+                console.error('Error submitting leave request:', error);
+                showMessageBox('Error submitting leave request.');
+            }
+        }
+        async function loadLeaveRequests() {
+            const tbody = document.getElementById('leaveRequestsTable').querySelector('tbody');
+            tbody.innerHTML = '<tr><td colspan="11">Loading leave requests...</td></tr>'; // Changed colspan to 11
+
+
+
+
+
+            const statusFilter = document.getElementById('filterLeaveStatus').value;
+            let queryParams = new URLSearchParams();
+            if (statusFilter) queryParams.append('status', statusFilter);
+            try {
+                const response = await fetch(`/admin/leave-requests?${queryParams.toString()}`);
+                const requests = await response.json();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                tbody.innerHTML = ''; // Clear loading message
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                if (response.ok && requests.length > 0) {
+                    requests.forEach(request => {
+                        const row = tbody.insertRow();
+                        // Access empid string from the populated object
+                        row.insertCell().innerText = request.empid ? request.empid.empid : 'N/A';
+                        // Access empname from the populated object
+                        row.insertCell().innerText = request.empid ? request.empid.empname : 'N/A';
+                        row.insertCell().innerText = request.type;
+                        row.insertCell().innerText = new Date(request.startDate).toLocaleDateString();
+                        row.insertCell().innerText = new Date(request.endDate).toLocaleDateString();
+                        row.insertCell().innerText = request.reason;
+                       
+                        const statusCell = row.insertCell();
+                        statusCell.innerText = request.status;
+                        statusCell.classList.add(`status-${request.status.toLowerCase()}`); // Add class for styling
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        row.insertCell().innerText = new Date(request.requestedAt).toLocaleString();
+                        row.insertCell().innerText = request.reviewedBy || 'N/A';
+                        row.insertCell().innerText = request.reviewedAt ? new Date(request.reviewedAt).toLocaleString() : 'N/A';
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        const actionsCell = row.insertCell();
+                        if (request.status === 'Pending') {
+                            actionsCell.innerHTML = `
+                                <button class="action-buttons" style="background-color: green;" onclick="updateLeaveStatus('${request._id}', 'Approved')">Approve</button>
+                                <button class="action-buttons" style="background-color: red;" onclick="updateLeaveStatus('${request._id}', 'Rejected')">Reject</button>
+                            `;
+                        } else {
+                             actionsCell.innerText = 'No actions';
+                        }
+                        actionsCell.innerHTML += `
+                            <button class="action-buttons" style="background-color: #f44336; margin-top: 5px;" onclick="deleteLeaveRequest('${request._id}')">Delete</button>
+                        `;
+                    });
+                } else if (response.ok && requests.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="11">No leave requests found.</td></tr>'; // Changed colspan to 11
+                } else {
+                    showMessageBox(requests.error || 'Failed to load leave requests.');
+                    tbody.innerHTML = '<tr><td colspan="11">Error loading leave requests: ' + (requests.error || 'Unknown error') + '</td></tr>'; // Changed colspan to 11
+                    console.error('Error loading leave requests:', requests.error);
+                }
+            } catch (error) {
+                console.error('Error fetching leave requests:', error);
+                showMessageBox('An error occurred while fetching leave requests.');
+                tbody.innerHTML = '<tr><td colspan="11">An error occurred. Please try again.</td></tr>'; // Changed colspan to 11
+            }
+        }
+        async function updateLeaveStatus(id, status) {
+            showConfirmBox(`Are you sure you want to ${status.toLowerCase()} this leave request?`, async () => {
+                try {
+                    const response = await fetch(`/admin/leave-requests/${id}/status`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: status })
+                    });
+                    const result = await response.json();
+                    showMessageBox(result.message || result.error);
+                    if (response.ok) loadLeaveRequests(); // Refresh table
+                } catch (error) {
+                    console.error('Error updating leave status:', error);
+                    showMessageBox('Error updating leave status.');
+                }
+            });
+        }
+        async function deleteLeaveRequest(id) {
+            showConfirmBox('Are you sure you want to delete this leave request permanently?', async () => {
+                try {
+                    const response = await fetch(`/admin/leave-requests/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Content-Type': 'application/json' },
+                    });
+                    const result = await response.json();
+                    showMessageBox(result.message || result.error);
+                    if (response.ok) loadLeaveRequests(); // Refresh table
+                } catch (error) {
+                    console.error('Error deleting leave request:', error);
+                    showMessageBox('Error deleting leave request.');
+                }
+            });
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAnalytics();
+            loadEmployeeReports();
+            loadAttendanceRecords(); // Load new attendance data on page load
+            loadLeaveRequests(); // Load new leave data on page load
+        });
+      // Load archived employees
+async function loadArchivedEmployees() {
+  const tbody = document.getElementById('archivedEmployeesTable').querySelector('tbody');
+  tbody.innerHTML = '<tr><td colspan="9">Loading archived employee data...</td></tr>';
+  try {
+    const response = await fetch('/admin/archived-employees');
+    const archived = await response.json();
+    tbody.innerHTML = '';
+
+    if (response.ok && archived.length > 0) {
+      archived.forEach(emp => {
+        const row = tbody.insertRow();
+        row.insertCell().innerText = emp.empid || 'N/A';
+        row.insertCell().innerText = emp.empname || 'N/A';
+        row.insertCell().innerText = emp.position || 'N/A';
+        row.insertCell().innerText = emp.department || 'N/A';
+        row.insertCell().innerText = `₱${(emp.hourlyRate || 0).toFixed(2)}`;
+        row.insertCell().innerText = emp.hoursWorked || 0;
+        row.insertCell().innerText = new Date(emp.deletedAt).toLocaleString();
+        row.insertCell().innerText = emp.deletedBy || 'Unknown';
+
+        const actionCell = row.insertCell();
+        actionCell.innerHTML = `
+          <button onclick="recoverEmployee('${emp.empid}')">Recover</button>
+        `;
+      });
+    } else if (response.ok && archived.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9">No archived employee records found.</td></tr>';
+    } else {
+      showMessageBox(archived.error || 'Failed to load archived records.');
+      tbody.innerHTML = `<tr><td colspan="9">Error loading data: ${archived.error || 'Unknown error'}</td></tr>`;
+    }
+  } catch (error) {
+    console.error('Error loading archived employees:', error);
+    showMessageBox('Error loading archived employee records.');
+    tbody.innerHTML = '<tr><td colspan="9">An error occurred.</td></tr>';
+  }
+}
+
+// Recover an employee
+async function recoverEmployee(empid) {
+  showConfirmBox(`Recover employee with ID ${empid}?`, async () => {
+    try {
+      const response = await fetch('/admin/recover-employee', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ empid })
+      });
+      const result = await response.json();
+      showMessageBox(result.message || result.error);
+
+      if (response.ok) {
+        loadArchivedEmployees(); // Refresh archive table
+        loadEmployeeReports();   // Optional refresh
+      }
+    } catch (error) {
+      console.error('Error recovering employee:', error);
+      showMessageBox('Error recovering employee.');
+    }
+  });
+}
+
+// Load archived attendance
+async function loadArchivedAttendance() {
+  const tbody = document.getElementById('archivedAttendanceTable').querySelector('tbody');
+  tbody.innerHTML = '<tr><td colspan="10">Loading archived attendance...</td></tr>';
+  try {
+    const res = await fetch('/admin/archived-attendance');
+    const data = await res.json();
+    tbody.innerHTML = '';
+
+    if (res.ok && data.length > 0) {
+      data.forEach(record => {
+        const row = tbody.insertRow();
+        row.insertCell().innerText = record.empid?.empid || 'N/A';
+        row.insertCell().innerText = record.empid?.empname || 'N/A';
+        row.insertCell().innerText = new Date(record.date).toLocaleDateString();
+        row.insertCell().innerText = record.status;
+        row.insertCell().innerText = record.checkIn
+          ? new Date(record.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'N/A';
+        row.insertCell().innerText = record.checkOut
+          ? new Date(record.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'N/A';
+        row.insertCell().innerText = record.remarks || 'N/A';
+        row.insertCell().innerText = record.deletedBy || 'N/A';
+        row.insertCell().innerText = new Date(record.deletedAt).toLocaleString();
+
+        const actionsCell = row.insertCell();
+        actionsCell.innerHTML = `
+          <button onclick="recoverAttendance('${record._id}')">Recover</button>
+        `;
+      });
+    } else {
+      tbody.innerHTML = '<tr><td colspan="10">No archived attendance found.</td></tr>';
+    }
+  } catch (err) {
+    console.error(err);
+    tbody.innerHTML = '<tr><td colspan="10">Failed to load archived attendance.</td></tr>';
+  }
+}
+
+// Recover an attendance record
+async function recoverAttendance(id) {
+  showConfirmBox('Are you sure you want to recover this attendance record?', async () => {
+    try {
+      const res = await fetch(`/admin/recover-attendance/${id}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      const result = await res.json();
+      showMessageBox(result.message || result.error);
+
+      if (res.ok) {
+        loadArchivedAttendance(); // Refresh archive list
+        loadAttendanceRecords();  // Refresh active list
+      }
+    } catch (err) {
+      console.error('Error recovering attendance:', err);
+      showMessageBox('Failed to recover attendance record.');
+    }
+  });
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function loadArchivedLeaveRequests() {
+  const tbody = document.getElementById('archivedLeaveRequestsTable').querySelector('tbody');
+  tbody.innerHTML = '<tr><td colspan="10">Loading...</td></tr>';
+  try {
+    const res = await fetch('/admin/archived-leave-requests');
+    const data = await res.json();
+    tbody.innerHTML = '';
+    if (res.ok && data.length > 0) {
+      data.forEach(req => {
+        const row = tbody.insertRow();
+        row.insertCell().innerText = req.empid?.empid || 'N/A';
+        row.insertCell().innerText = req.empid?.empname || 'N/A';
+        row.insertCell().innerText = req.type;
+        row.insertCell().innerText = new Date(req.startDate).toLocaleDateString();
+        row.insertCell().innerText = new Date(req.endDate).toLocaleDateString();
+        row.insertCell().innerText = req.reason;
+        row.insertCell().innerText = req.status;
+        row.insertCell().innerText = req.deletedBy || 'N/A';
+        row.insertCell().innerText = new Date(req.deletedAt).toLocaleString();
+        const actionCell = row.insertCell();
+        actionCell.innerHTML = `<button onclick="recoverLeaveRequest('${req._id}')">Recover</button>`;
+      });
+    } else {
+      tbody.innerHTML = '<tr><td colspan="10">No archived leave requests found.</td></tr>';
+    }
+  } catch (err) {
+    console.error(err);
+    tbody.innerHTML = '<tr><td colspan="10">Failed to load archived leave requests.</td></tr>';
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function recoverLeaveRequest(id) {
+  showConfirmBox('Recover this leave request?', async () => {
+    try {
+      const res = await fetch(`/admin/recover-leave-request/${id}`, { method: 'POST' });
+      const data = await res.json();
+      showMessageBox(data.message || data.error);
+      if (res.ok) {
+        loadArchivedLeaveRequests(); // Refresh
+        loadLeaveRequests(); // Refresh active table
+      }
+    } catch (err) {
+      console.error('Error recovering leave request:', err);
+      showMessageBox('Failed to recover leave request.');
+    }
+  });
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function loadOTUTRequests() {
+  const tbody = document.querySelector('#otutRequestsTable tbody');
+  tbody.innerHTML = '<tr><td colspan="8">Loading...</td></tr>';
+  const res = await fetch('/admin/overtime-undertime');
+  const data = await res.json();
+  tbody.innerHTML = '';
+  if (res.ok && data.length > 0) {
+    data.forEach(r => {
+      const row = tbody.insertRow();
+      row.insertCell().innerText = r.empid?.empid || 'N/A';
+      row.insertCell().innerText = r.empid?.empname || 'N/A';
+      row.insertCell().innerText = r.type;
+      row.insertCell().innerText = new Date(r.date).toLocaleDateString();
+      row.insertCell().innerText = r.hours;
+      row.insertCell().innerText = r.reason;
+      row.insertCell().innerText = r.status;
+      const actions = row.insertCell();
+      if (r.status === 'Pending') {
+        actions.innerHTML = `
+          <button onclick="updateOTUTStatus('${r._id}', 'Approved')">Approve</button>
+          <button onclick="updateOTUTStatus('${r._id}', 'Rejected')">Reject</button>
+        `;
+      } else {
+        actions.innerText = 'No actions';
+      }
+    });
+  } else {
+    tbody.innerHTML = '<tr><td colspan="8">No requests found.</td></tr>';
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function updateOTUTStatus(id, status) {
+  const res = await fetch(`/admin/overtime-undertime/${id}/status`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  });
+  const result = await res.json();
+  showMessageBox(result.message || result.error);
+  if (res.ok) loadOTUTRequests();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+app.put('/admin/overtime-undertime/:id/status', authenticateToken, authorizeRole('admin'), async (req, res) => {
+  const { status } = req.body;
+  if (!['Approved','Rejected'].includes(status)) {
+    return res.status(400).json({ error: 'Invalid status' });
+  }
+  try {
+    const updated = await OvertimeUndertime.findByIdAndUpdate(
+      req.params.id,
+      { status, reviewedBy: req.user.empid, reviewedAt: new Date() },
+      { new: true }
+    );
+    if (!updated) return res.status(404).json({ error: 'Request not found' });
+    res.json({ message: `Request ${status.toLowerCase()}!` });
+  } catch (err) {
+    console.error('Update error:', err);
+    res.status(500).json({ error: 'Failed to update status.' });
+  }
+});
+
+
+
+
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none');
+    document.getElementById(sectionId).style.display = 'block';
+  }
+
+
+
+
+  // Show Employee Management by default when page loads
+  document.addEventListener('DOMContentLoaded', () => {
+    showSection('employeeManagement');
+  });
+
+
+
+
+  function printEmployeeReports() {
+  // Get the employee reports table
+  const table = document.getElementById('employeeReportsTable').outerHTML;
+  const newWin = window.open('');
+  newWin.document.write('<html><head><title>Employee Reports</title></head><body>');
+  newWin.document.write('<h2>Employee Reports</h2>');
+  newWin.document.write(table);
+  newWin.document.write('</body></html>');
+  newWin.document.close();
+  newWin.print();
+}
+function printEmployeeReports() {
+  const tableHTML = document.getElementById('employeeReportsTable').outerHTML;
+  const newWin = window.open('');
+  newWin.document.write('<html><head><title>Employee Reports</title>');
+  newWin.document.write(`
+    <style>
+      body { font-family: Arial, sans-serif; }
+      h2 { text-align: center; }
+      table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+      th, td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+      }
+      @media print {
+        th:last-child, td:last-child {
+          display: none; /* hide Actions column in print */
+        }
+      }
+    </style>
+  `);
+  newWin.document.write('</head><body>');
+  newWin.document.write('<h2>Employee Reports</h2>');
+  newWin.document.write(tableHTML);
+  newWin.document.write('</body></html>');
+  newWin.document.close();
+  newWin.print();
+}
+
+
+
+
+function printAttendanceRecords() {
+  // Grab the table HTML
+  const tableHTML = document.getElementById('attendanceRecordsTable').outerHTML;
+ 
+  // Open a new window
+  const newWin = window.open('');
+  newWin.document.write('<html><head><title>Attendance Records</title>');
+  newWin.document.write(`
+    <style>
+      body { font-family: Arial, sans-serif; }
+      h2 { text-align: center; }
+      table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+      th, td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: left;
+      }
+      @media print {
+        th:last-child, td:last-child {
+          display: none; /* hide Actions column in print */
+        }
+      }
+    </style>
+  `);
+  newWin.document.write('</head><body>');
+  newWin.document.write('<h2>Attendance Records</h2>');
+  newWin.document.write(tableHTML);
+  newWin.document.write('</body></html>');
+  newWin.document.close();
+  newWin.print();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
